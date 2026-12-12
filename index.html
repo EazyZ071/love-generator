@@ -7,66 +7,166 @@
 
 <style>
 body{
-    background:#111;
-    color:white;
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#080808,#1b0012,#080808);
     font-family:Arial,sans-serif;
     text-align:center;
-    padding:20px;
+    color:white;
+    overflow-x:hidden;
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    margin:50px auto;
+    padding:25px;
+    background:rgba(255,255,255,0.05);
+    border-radius:20px;
+    backdrop-filter:blur(8px);
+    box-shadow:0 0 30px rgba(255,50,100,0.3);
+    animation:fadeIn 1s;
 }
 
 h1{
     color:#ff4d6d;
+    text-shadow:0 0 20px #ff4d6d;
 }
 
 input{
-    padding:12px;
+    width:80%;
+    max-width:400px;
+    padding:14px;
     margin:10px;
     font-size:20px;
-    width:300px;
-    max-width:90%;
+    border:none;
+    border-radius:12px;
 }
 
 button{
-    padding:12px 24px;
+    padding:14px 28px;
+    border:none;
+    border-radius:12px;
     font-size:20px;
     cursor:pointer;
-    background:#ff4d6d;
     color:white;
-    border:none;
-    border-radius:10px;
+    background:linear-gradient(90deg,#ff4d6d,#ff7aa2);
+    transition:.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
 }
 
 #result{
-    margin-top:30px;
-    font-size:22px;
+    margin-top:25px;
     white-space:pre-line;
+    font-size:22px;
+    animation:fadeIn .5s;
+}
+
+.bar{
+    width:80%;
+    max-width:450px;
+    height:25px;
+    background:#333;
+    border-radius:50px;
+    margin:20px auto;
+    overflow:hidden;
+    display:none;
+}
+
+.fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#ff4d6d,#ffc0cb);
+    transition:width 1s;
+}
+
+.heart{
+    position:fixed;
+    animation:float 12s linear infinite;
+    opacity:.25;
+    pointer-events:none;
+}
+
+@keyframes float{
+    from{
+        transform:translateY(110vh);
+    }
+    to{
+        transform:translateY(-120px);
+    }
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.shake{
+    animation:shake .2s 6;
+}
+
+@keyframes shake{
+    0%{transform:translateX(-4px);}
+    50%{transform:translateX(4px);}
+    100%{transform:translateX(-4px);}
 }
 </style>
 </head>
 <body>
 
+<div class="container">
+
 <h1>❤️ Love Generator ❤️</h1>
 
 <input id="name1" placeholder="First name">
+
 <br>
+
 <input id="name2" placeholder="Second name">
+
 <br><br>
 
 <button onclick="generateLove()">
-CALCULATE LOVE ❤️
+CALCULATE LOVE 💘
 </button>
+
+<div class="bar" id="bar">
+<div class="fill" id="fill"></div>
+</div>
 
 <div id="result"></div>
 
+</div>
+
 <script>
 
+for(let i=0;i<20;i++){
+
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤️";
+
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(15+Math.random()*25)+"px";
+    heart.style.animationDelay=Math.random()*10+"s";
+
+    document.body.appendChild(heart);
+}
+
 function hashString(str){
-    let hash = 0;
+    let hash=0;
 
     for(let i=0;i<str.length;i++){
-        hash =
-        (hash + str.charCodeAt(i) * (i + 1))
-        % 101;
+        hash=(hash+str.charCodeAt(i)*(i+1))%101;
     }
 
     return hash;
@@ -74,161 +174,336 @@ function hashString(str){
 
 function getLovePercent(a,b){
 
-    const combo =
-    (hashString(a) + hashString(b) +
-    hashString(a+b)) % 101;
-
-    return combo;
+    return (
+        hashString(a)+
+        hashString(b)+
+        hashString(a+b)
+    ) % 101;
 }
 
-function getRank(percent){
+function special(text){
 
-    if(percent === 100)
-        return "🥭 TRUE LOVE";
+    document.getElementById("bar").style.display="none";
 
-    if(percent >= 96)
-        return "💍 WEDDING BELLS";
-
-    if(percent >= 81)
-        return "💕 SOULMATES";
-
-    if(percent >= 61)
-        return "❤️ GOOD MATCH";
-
-    if(percent >= 41)
-        return "🙂 MAYBE";
-
-    if(percent >= 26)
-        return "😐 FRIENDS";
-
-    if(percent >= 11)
-        return "❌ NOPE";
-
-    return "💀 RUN AWAY";
-}
-
-function getMessage(percent){
-
-    if(percent === 100)
-        return "The universe has approved this relationship.";
-
-    if(percent >= 96)
-        return "Start planning the wedding.";
-
-    if(percent >= 81)
-        return "You two are suspiciously compatible.";
-
-    if(percent >= 61)
-        return "A strong connection has been detected.";
-
-    if(percent >= 41)
-        return "There may be potential.";
-
-    if(percent >= 26)
-        return "Friend zone detected.";
-
-    if(percent >= 11)
-        return "The chemistry seems missing.";
-
-    return "Abort mission immediately.";
+    document.getElementById("result").textContent=text;
 }
 
 function generateLove(){
 
-    const n1 =
-    document.getElementById("name1")
-    .value
-    .trim();
+    const n1=document.getElementById("name1").value.trim();
+    const n2=document.getElementById("name2").value.trim();
 
-    const n2 =
-    document.getElementById("name2")
-    .value
-    .trim();
+    const result=document.getElementById("result");
 
     if(!n1 || !n2){
         alert("Enter both names!");
         return;
     }
 
-    if(n1.toLowerCase() === n2.toLowerCase()){
+    const p1=n1.toLowerCase();
+    const p2=n2.toLowerCase();
 
-        document.getElementById("result")
-        .textContent =
-
-`❤️ LOVE REPORT ❤️
-
-${n1} + ${n2}
-
-Compatibility:
-100%
-
-🥭 SELF LOVE DETECTED
-
-Message:
-Love yourself first.`;
-
-        return;
-    }
+    // GASTER
 
     if(
-        n1.toLowerCase() === "gaster" ||
-        n2.toLowerCase() === "gaster"
+        p1.includes("gaster") ||
+        p2.includes("gaster")
     ){
+        document.body.classList.add("shake");
 
-        document.getElementById("result")
-        .textContent =
+        setTimeout(()=>{
+            document.body.classList.remove("shake");
+        },1200);
 
-`👁 ERROR 👁
+        special(`👁 ERROR 👁
 
 ROMANCE NOT FOUND
 
 GASTER CANNOT
-BE PROCESSED.`;
-
+BE PROCESSED.`);
         return;
     }
 
-    const percent =
-    getLovePercent(n1,n2);
+    // PAPYRUS + KNIGHT
 
-    const trust =
-    (percent + 13) % 101;
+    if(
+        (p1.includes("papyrus") && p2.includes("knight")) ||
+        (p2.includes("papyrus") && p1.includes("knight"))
+    ){
+        special(`🍝 SPECIAL EVENT 🍝
 
-    const friendship =
-    (percent + 27) % 101;
+PAPYRUS LOVES HIMSELF!
 
-    const chaos =
-    Math.min(
-        200,
-        percent + friendship
-    );
+NYEH HEH HEH!!!
 
-    document.getElementById("result")
-    .textContent =
+Compatibility:
+100%
+
+⭐ ROYAL GUARD APPROVED ⭐`);
+        return;
+    }
+
+    // PAPYRUS + SPAGHETTI
+
+    if(
+        (p1.includes("papyrus") && p2.includes("spaghetti")) ||
+        (p2.includes("papyrus") && p1.includes("spaghetti"))
+    ){
+        special(`🍝 NYEH HEH HEH
+
+Compatibility:
+100%
+
+THE GREAT PAPYRUS
+APPROVES.`);
+        return;
+    }
+
+    // SANS + KETCHUP
+
+    if(
+        (p1.includes("sans") && p2.includes("ketchup")) ||
+        (p2.includes("sans") && p1.includes("ketchup"))
+    ){
+        special(`💀 SPECIAL EVENT
+
+Compatibility:
+100%
+
+SANS HAS FOUND
+THE PERFECT MATCH.`);
+        return;
+    }
+
+    // SANS + PAPYRUS
+
+    if(
+        (p1.includes("sans") && p2.includes("papyrus")) ||
+        (p2.includes("sans") && p1.includes("papyrus"))
+    ){
+        special(`🦴 SIBLING DETECTED
+
+Compatibility:
+BROTHER%
+
+LOVE CALCULATOR CRASHED.`);
+        return;
+    }
+
+    // SPAMTON + MONEY
+
+    if(
+        (p1.includes("spamton") && p2.includes("money")) ||
+        (p2.includes("spamton") && p1.includes("money"))
+    ){
+        special(`[[TRUE LOVE]]
+
+Compatibility:
+1997%
+
+BEST DEAL EVER!!!`);
+        return;
+    }
+
+    // JEVIL + CHAOS
+
+    if(
+        (p1.includes("jevil") && p2.includes("chaos")) ||
+        (p2.includes("jevil") && p1.includes("chaos"))
+    ){
+        special(`🃏 CHAOS CHAOS
+
+Compatibility:
+???
+
+EVERYONE CAN LOVE!`);
+        return;
+    }
+
+    // KRIS + MOSS
+
+    if(
+        (p1.includes("kris") && p2.includes("moss")) ||
+        (p2.includes("kris") && p1.includes("moss"))
+    ){
+        special(`🌿 MOSS EVENT
+
+Compatibility:
+100%
+
+KRIS IS VERY HAPPY.`);
+        return;
+    }
+
+    // RALSEI + CAKE
+
+    if(
+        (p1.includes("ralsei") && p2.includes("cake")) ||
+        (p2.includes("ralsei") && p1.includes("cake"))
+    ){
+        special(`🍰 FLUFFINESS OVERLOAD
+
+Compatibility:
+101%
+
+ADDITIONAL HUGS DETECTED.`);
+        return;
+    }
+
+    // SUSIE + CHALK
+
+    if(
+        (p1.includes("susie") && p2.includes("chalk")) ||
+        (p2.includes("susie") && p1.includes("chalk"))
+    ){
+        special(`🟣 CHALK DETECTED
+
+Compatibility:
+100%
+
+SUSIE HAS
+ALREADY EATEN IT.`);
+        return;
+    }
+
+    // BERDLY + BERDLY
+
+    if(
+        p1.includes("berdly") &&
+        p2.includes("berdly")
+    ){
+        special(`🤓 SELF CONFIDENCE DETECTED
+
+Compatibility:
+100%
+
+BERDLY AGREES
+WITH BERDLY.`);
+        return;
+    }
+
+    // NOELLE + DECEMBER
+
+    if(
+        (p1.includes("noelle") && p2.includes("december")) ||
+        (p2.includes("noelle") && p1.includes("december"))
+    ){
+        special(`❄ HOLIDAY EVENT
+
+Compatibility:
+100%
+
+THE HOLIDAYS
+HAVE ARRIVED.`);
+        return;
+    }
+
+    // TORIEL + PIE
+
+    if(
+        (p1.includes("toriel") && p2.includes("pie")) ||
+        (p2.includes("toriel") && p1.includes("pie"))
+    ){
+        special(`🥧 PIE EVENT
+
+Compatibility:
+100%
+
+BUTTERSCOTCH-CINNAMON
+APPROVED.`);
+        return;
+    }
+
+    // ALPHYS + UNDYNE
+
+    if(
+        (p1.includes("alphys") && p2.includes("undyne")) ||
+        (p2.includes("alphys") && p1.includes("undyne"))
+    ){
+        special(`💚 CANON DETECTED
+
+Compatibility:
+100%
+
+NO CALCULATION REQUIRED.`);
+        return;
+    }
+
+    // ASRIEL + CHARA
+
+    if(
+        (p1.includes("asriel") && p2.includes("chara")) ||
+        (p2.includes("asriel") && p1.includes("chara"))
+    ){
+        special(`⭐ LEGEND EVENT
+
+Compatibility:
+999%
+
+THE STORY REPEATS...`);
+        return;
+    }
+
+    // METTATON + METTATON
+
+    if(
+        p1.includes("mettaton") &&
+        p2.includes("mettaton")
+    ){
+        special(`⭐ FABULOUS
+
+Compatibility:
+100%
+
+OF COURSE.`);
+        return;
+    }
+
+    const percent=getLovePercent(n1,n2);
+
+    document.getElementById("bar").style.display="block";
+
+    setTimeout(()=>{
+        document.getElementById("fill").style.width=
+        percent+"%";
+    },50);
+
+    let rank="🙂 MAYBE";
+
+    if(percent<=10) rank="💀 RUN AWAY";
+    else if(percent<=25) rank="❌ NOPE";
+    else if(percent<=40) rank="😐 FRIENDS";
+    else if(percent<=60) rank="🙂 MAYBE";
+    else if(percent<=80) rank="❤️ GOOD MATCH";
+    else if(percent<=95) rank="💕 SOULMATES";
+    else if(percent<=99) rank="💍 WEDDING BELLS";
+    else rank="🥭 TRUE LOVE";
+
+    result.textContent=
 
 `❤️ LOVE REPORT ❤️
 
 ${n1.toUpperCase()}
 +
+
 ${n2.toUpperCase()}
 
 Compatibility:
 ${percent}%
 
-${getRank(percent)}
+${rank}
 
 Trust:
-${trust}%
+${(percent+13)%101}%
 
 Friendship:
-${friendship}%
+${(percent+27)%101}%
 
 Chaos:
-${chaos}%
+${Math.min(200,percent+((percent+27)%101))}%
 
 Message:
-${getMessage(percent)}
-`;
+The calculator has spoken.`;
 }
 </script>
 
