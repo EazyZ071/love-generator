@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Generator ❤️</title>
+
+<style>
+body{
+    background:#111;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#ff4d6d;
+}
+
+input{
+    padding:12px;
+    margin:10px;
+    font-size:20px;
+    width:300px;
+    max-width:90%;
+}
+
+button{
+    padding:12px 24px;
+    font-size:20px;
+    cursor:pointer;
+    background:#ff4d6d;
+    color:white;
+    border:none;
+    border-radius:10px;
+}
+
+#result{
+    margin-top:30px;
+    font-size:22px;
+    white-space:pre-line;
+}
+</style>
+</head>
+<body>
+
+<h1>❤️ Love Generator ❤️</h1>
+
+<input id="name1" placeholder="First name">
+<br>
+<input id="name2" placeholder="Second name">
+<br><br>
+
+<button onclick="generateLove()">
+CALCULATE LOVE ❤️
+</button>
+
+<div id="result"></div>
+
+<script>
+
+function hashString(str){
+    let hash = 0;
+
+    for(let i=0;i<str.length;i++){
+        hash =
+        (hash + str.charCodeAt(i) * (i + 1))
+        % 101;
+    }
+
+    return hash;
+}
+
+function getLovePercent(a,b){
+
+    const combo =
+    (hashString(a) + hashString(b) +
+    hashString(a+b)) % 101;
+
+    return combo;
+}
+
+function getRank(percent){
+
+    if(percent === 100)
+        return "🥭 TRUE LOVE";
+
+    if(percent >= 96)
+        return "💍 WEDDING BELLS";
+
+    if(percent >= 81)
+        return "💕 SOULMATES";
+
+    if(percent >= 61)
+        return "❤️ GOOD MATCH";
+
+    if(percent >= 41)
+        return "🙂 MAYBE";
+
+    if(percent >= 26)
+        return "😐 FRIENDS";
+
+    if(percent >= 11)
+        return "❌ NOPE";
+
+    return "💀 RUN AWAY";
+}
+
+function getMessage(percent){
+
+    if(percent === 100)
+        return "The universe has approved this relationship.";
+
+    if(percent >= 96)
+        return "Start planning the wedding.";
+
+    if(percent >= 81)
+        return "You two are suspiciously compatible.";
+
+    if(percent >= 61)
+        return "A strong connection has been detected.";
+
+    if(percent >= 41)
+        return "There may be potential.";
+
+    if(percent >= 26)
+        return "Friend zone detected.";
+
+    if(percent >= 11)
+        return "The chemistry seems missing.";
+
+    return "Abort mission immediately.";
+}
+
+function generateLove(){
+
+    const n1 =
+    document.getElementById("name1")
+    .value
+    .trim();
+
+    const n2 =
+    document.getElementById("name2")
+    .value
+    .trim();
+
+    if(!n1 || !n2){
+        alert("Enter both names!");
+        return;
+    }
+
+    if(n1.toLowerCase() === n2.toLowerCase()){
+
+        document.getElementById("result")
+        .textContent =
+
+`❤️ LOVE REPORT ❤️
+
+${n1} + ${n2}
+
+Compatibility:
+100%
+
+🥭 SELF LOVE DETECTED
+
+Message:
+Love yourself first.`;
+
+        return;
+    }
+
+    if(
+        n1.toLowerCase() === "gaster" ||
+        n2.toLowerCase() === "gaster"
+    ){
+
+        document.getElementById("result")
+        .textContent =
+
+`👁 ERROR 👁
+
+ROMANCE NOT FOUND
+
+GASTER CANNOT
+BE PROCESSED.`;
+
+        return;
+    }
+
+    const percent =
+    getLovePercent(n1,n2);
+
+    const trust =
+    (percent + 13) % 101;
+
+    const friendship =
+    (percent + 27) % 101;
+
+    const chaos =
+    Math.min(
+        200,
+        percent + friendship
+    );
+
+    document.getElementById("result")
+    .textContent =
+
+`❤️ LOVE REPORT ❤️
+
+${n1.toUpperCase()}
++
+${n2.toUpperCase()}
+
+Compatibility:
+${percent}%
+
+${getRank(percent)}
+
+Trust:
+${trust}%
+
+Friendship:
+${friendship}%
+
+Chaos:
+${chaos}%
+
+Message:
+${getMessage(percent)}
+`;
+}
+</script>
+
+</body>
+</html>
