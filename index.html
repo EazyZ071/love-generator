@@ -187,12 +187,32 @@ function special(text){
 
     document.getElementById("result").textContent=text;
 }
+if(localStorage.getItem("gasterBan")==="true"){
+    triggerGasterJail();
+}
 
+function containsFakeUnicode(){...}
+
+function triggerGasterJail(){...}
 function generateLove(){
 
     const n1=document.getElementById("name1").value.trim();
     const n2=document.getElementById("name2").value.trim();
+if(
+containsFakeUnicode(n1) ||
+containsFakeUnicode(n2)
+){
 
+localStorage.setItem(
+"gasterBan",
+"true"
+);
+
+triggerGasterJail();
+
+return;
+
+}
     const result=document.getElementById("result");
 
     if(!n1 || !n2){
